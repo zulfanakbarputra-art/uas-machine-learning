@@ -1,5 +1,6 @@
 import base64
 import io
+from pathlib import Path
 
 import joblib
 import matplotlib
@@ -12,23 +13,34 @@ from scipy.optimize import linear_sum_assignment
 from sklearn.cluster import AgglomerativeClustering
 from sklearn.metrics import silhouette_score
 
+BASE_DIR = Path(__file__).resolve().parent
 app = Flask(__name__)
 
-data_mobil = joblib.load("model_rf.joblib")
+data_mobil = joblib.load(BASE_DIR / "model_rf.joblib")
 rf = data_mobil["model"]
 encoder = data_mobil["encoder"]
 evaluasi = data_mobil["evaluasi"]
 
-data_pelanggan = joblib.load("model_agglo.joblib")
-jumlah_cluster = data_pelanggan["n_clusters"]
+data_pelanggan = joblib.load(BASE_DIR / "model_agglo.joblib")
+jumlah_cluster = int(data_pelanggan["n_clusters"])
 linkage = data_pelanggan["linkage"]
 scaler = data_pelanggan["scaler"]
-ringkasan_notebook = data_pelanggan["ringkasan"]
-nama_cluster = data_pelanggan["nama_cluster"]
+nama_cluster = {int(k): v for k, v in data_pelanggan["nama_cluster"].items()}
 urutan_cluster = [nama_cluster[i] for i in [3, 1, 2, 0]]
 
 fitur = ["Recency", "Frequency", "Monetary"]
-nilai_tengah = pd.read_csv("rfm.csv")[fitur].median()
+df_rfm_contoh = pd.read_csv(BASE_DIR / "rfm.csv")
+nilai_tengah = df_rfm_contoh[fitur].median()
+
+# Hitung rata-rata referensi per cluster dari rfm.csv jika ringkasan di joblib rusak
+if "ringkasan" in data_pelanggan and isinstance(data_pelanggan["ringkasan"], pd.DataFrame):
+    ringkasan_notebook = data_pelanggan["ringkasan"][fitur]
+else:
+    _x_ref = scaler.transform(np.log1p(df_rfm_contoh[fitur].values))
+    _y_ref = AgglomerativeClustering(n_clusters=jumlah_cluster, linkage=linkage).fit_predict(_x_ref)
+    _df_ref = df_rfm_contoh[fitur].copy()
+    _df_ref["_cluster"] = _y_ref
+    ringkasan_notebook = _df_ref.groupby("_cluster")[fitur].mean()
 
 label = {
     "buying": "Harga Beli",
@@ -86,7 +98,7 @@ def pelanggan():
     if request.method == "POST":
         try:
             if request.form["sumber"] == "contoh":
-                hasil = proses_data(pd.read_csv("rfm.csv"))
+                hasil = proses_data(pd.read_csv(BASE_DIR / "rfm.csv"))
             elif request.files["berkas"].filename == "":
                 error = "Pilih file CSV terlebih dahulu"
             else:
