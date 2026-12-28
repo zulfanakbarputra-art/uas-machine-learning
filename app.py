@@ -12,6 +12,7 @@ from flask import Flask, render_template, request
 from scipy.optimize import linear_sum_assignment
 from sklearn.cluster import AgglomerativeClustering
 from sklearn.metrics import silhouette_score
+from sklearn.preprocessing import StandardScaler
 
 BASE_DIR = Path(__file__).resolve().parent
 app = Flask(__name__)
@@ -21,26 +22,29 @@ rf = data_mobil["model"]
 encoder = data_mobil["encoder"]
 evaluasi = data_mobil["evaluasi"]
 
-data_pelanggan = joblib.load(BASE_DIR / "model_agglo.joblib")
-jumlah_cluster = int(data_pelanggan["n_clusters"])
-linkage = data_pelanggan["linkage"]
-scaler = data_pelanggan["scaler"]
-nama_cluster = {int(k): v for k, v in data_pelanggan["nama_cluster"].items()}
+# Konfigurasi clustering tanpa memanggil joblib.load pada model_agglo.joblib
+jumlah_cluster = 4
+linkage = "ward"
+nama_cluster = {
+    0: "Tidak Aktif",
+    1: "Aktif",
+    2: "Kurang Aktif",
+    3: "Sangat Aktif",
+}
 urutan_cluster = [nama_cluster[i] for i in [3, 1, 2, 0]]
 
 fitur = ["Recency", "Frequency", "Monetary"]
 df_rfm_contoh = pd.read_csv(BASE_DIR / "rfm.csv")
 nilai_tengah = df_rfm_contoh[fitur].median()
 
-# Hitung rata-rata referensi per cluster dari rfm.csv jika ringkasan di joblib rusak
-if "ringkasan" in data_pelanggan and isinstance(data_pelanggan["ringkasan"], pd.DataFrame):
-    ringkasan_notebook = data_pelanggan["ringkasan"][fitur]
-else:
-    _x_ref = scaler.transform(np.log1p(df_rfm_contoh[fitur].values))
-    _y_ref = AgglomerativeClustering(n_clusters=jumlah_cluster, linkage=linkage).fit_predict(_x_ref)
-    _df_ref = df_rfm_contoh[fitur].copy()
-    _df_ref["_cluster"] = _y_ref
-    ringkasan_notebook = _df_ref.groupby("_cluster")[fitur].mean()
+scaler = StandardScaler()
+scaler.fit(np.log1p(df_rfm_contoh[fitur].values))
+
+_x_ref = scaler.transform(np.log1p(df_rfm_contoh[fitur].values))
+_y_ref = AgglomerativeClustering(n_clusters=jumlah_cluster, linkage=linkage).fit_predict(_x_ref)
+_df_ref = df_rfm_contoh[fitur].copy()
+_df_ref["_cluster"] = _y_ref
+ringkasan_notebook = _df_ref.groupby("_cluster")[fitur].mean()
 
 label = {
     "buying": "Harga Beli",
