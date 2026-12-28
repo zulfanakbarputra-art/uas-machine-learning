@@ -1,0 +1,294 @@
+:root {
+    --teks: #1c1c26;
+    --redup: #5e5e6c;
+    --garis: #d9d9e2;
+    --putih: #fff;
+    --aksen: #0e6b5b;
+    --aksen-muda: #e5f1ee;
+    --aksen-gelap: #0a5144;
+}
+
+body.pelanggan {
+    --aksen: #4d3aa8;
+    --aksen-muda: #efecf9;
+    --aksen-gelap: #3b2c87;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 15px;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fafafc;
+    color: var(--teks);
+    font-family: "Schibsted Grotesk", system-ui, sans-serif;
+    line-height: 1.5;
+}
+
+:focus-visible {
+    outline: 2px solid var(--aksen);
+    outline-offset: 2px;
+}
+
+header,
+main,
+footer {
+    width: 100%;
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+}
+
+header {
+    padding-top: 1.25rem;
+}
+
+main {
+    flex: 1;
+    padding-block: 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+footer {
+    padding-block: 1rem;
+    border-top: 1px solid var(--garis);
+    font-size: 0.85rem;
+    color: var(--redup);
+}
+
+nav {
+    display: flex;
+    gap: 1.25rem;
+}
+
+nav a {
+    color: var(--redup);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+}
+
+nav a:hover,
+nav a[aria-current] {
+    color: var(--teks);
+}
+
+nav a[aria-current] {
+    border-color: var(--aksen);
+}
+
+h1 {
+    font-size: 2rem;
+    line-height: 1.15;
+}
+
+h2 {
+    font-size: 1.25rem;
+}
+
+.deskripsi {
+    margin-top: 0.5rem;
+    color: var(--redup);
+}
+
+.deskripsi a {
+    color: var(--aksen);
+}
+
+.area-prediksi,
+.grup-isian {
+    display: grid;
+    gap: 1rem;
+}
+
+.area-prediksi {
+    grid-template-columns: 3fr 2fr;
+    gap: 2rem;
+}
+
+.grup-isian {
+    grid-template-columns: 1fr 1fr;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.isian {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+label {
+    font-weight: 550;
+}
+
+input,
+select {
+    width: 100%;
+    height: 2.5rem;
+    padding: 0 0.75rem;
+    border: 1px solid #b9b9c6;
+    border-radius: 0.375rem;
+    background: var(--putih);
+    color: inherit;
+    font: inherit;
+}
+
+select {
+    appearance: none;
+    padding-right: 2.5rem;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid var(--aksen);
+    outline-offset: 0;
+    border-color: var(--aksen);
+}
+
+.dropdown {
+    position: relative;
+}
+
+.dropdown svg {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    translate: 0 -50%;
+    pointer-events: none;
+}
+
+.tombol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+button {
+    align-self: flex-start;
+    height: 2.5rem;
+    padding: 0 1.5rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background: var(--aksen);
+    color: var(--putih);
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--aksen-gelap);
+}
+
+.hasil {
+    min-height: 10rem;
+    padding: 1.5rem;
+    border-radius: 0.625rem;
+    background: var(--aksen-muda);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.hasil-label {
+    color: var(--redup);
+}
+
+.hasil-nilai {
+    font-size: 2.25rem;
+    line-height: 1.1;
+    font-weight: 700;
+    color: var(--aksen);
+}
+
+.gulir {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    margin-top: 0.5rem;
+    border-collapse: collapse;
+}
+
+th {
+    white-space: nowrap;
+}
+
+th,
+td {
+    padding: 0.6rem 0.9rem;
+    text-align: left;
+    border-bottom: 1px solid var(--garis);
+}
+
+img {
+    max-width: 100%;
+    margin-top: 0.5rem;
+}
+
+input[type="file"] {
+    height: auto;
+    padding: 0.3rem;
+}
+
+input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    padding: 0.15rem 0.9rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: var(--aksen-muda);
+    color: var(--aksen-gelap);
+    font: inherit;
+    font-weight: 550;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .area-prediksi {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    footer {
+        text-align: center;
+    }
+
+    h1 {
+        font-size: 1.6rem;
+    }
+
+    .grup-isian {
+        grid-template-columns: 1fr;
+    }
+
+    .hasil-nilai {
+        font-size: 1.75rem;
+    }
+
+    table {
+        font-size: 0.85rem;
+    }
+
+    th,
+    td {
+        padding: 0.5rem 0.3rem;
+    }
+}

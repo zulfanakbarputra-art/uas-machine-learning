@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Segmentasi Pelanggan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;550;650;700&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="pelanggan">
+    <header>
+        <nav>
+            <a href="/">Evaluasi Mobil</a>
+            <a href="/pelanggan" aria-current="page">Segmentasi Pelanggan</a>
+        </nav>
+    </header>
+
+    <main>
+        <section>
+            <h1>Segmentasi Pelanggan</h1>
+            <p class="deskripsi">
+                Upload data RFM pelanggan (CSV) atau pakai data Online Retail untuk dicluster ulang dengan Agglomerative Clustering.
+            </p>
+        </section>
+
+        <div class="area-prediksi">
+            <form method="post" enctype="multipart/form-data">
+                <div class="isian">
+                    <label for="berkas">File CSV</label>
+                    <input type="file" id="berkas" name="berkas" accept=".csv">
+                    <p class="deskripsi">Kolom: Recency, Frequency, Monetary (CustomerID opsional)</p>
+                </div>
+                <div class="tombol">
+                    <button type="submit" name="sumber" value="file">Proses File</button>
+                    <button type="submit" name="sumber" value="contoh">Data Online Retail</button>
+                </div>
+            </form>
+
+            <div class="hasil">
+                <p class="hasil-label">Hasil Clustering</p>
+                {% if error %}
+                    <p>{{ error }}</p>
+                {% elif hasil %}
+                    <p class="hasil-nilai">{{ hasil.jumlah }} data</p>
+                    <div>
+                        <p>Jumlah cluster: {{ k }}</p>
+                        <p>Silhouette score: {{ "%.2f"|format(hasil.silhouette) }}</p>
+                    </div>
+                {% else %}
+                    <p>Upload file CSV atau pakai data Online Retail</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if hasil %}
+        <section>
+            <h2>Visualisasi</h2>
+            <p class="deskripsi">Sumbu memakai nilai setelah scaling.</p>
+            {% for g in hasil.grafik %}
+            <img src="data:image/png;base64,{{ g }}" alt="Visualisasi cluster">
+            {% endfor %}
+        </section>
+
+        <section>
+            <h2>Ringkasan Cluster</h2>
+            <p class="deskripsi">
+                Rata-rata dan karakteristik pelanggan pada setiap cluster.
+            </p>
+            <div class="gulir">
+                <table>
+                    <thead>
+                        <tr><th>Cluster</th><th>Rata-rata<br>Recency</th><th>Rata-rata<br>Frequency</th><th>Rata-rata<br>Monetary</th><th>Jumlah</th><th>Karakteristik</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for s in hasil.ringkasan %}
+                        <tr>
+                            <td>{{ s["Cluster"] }}</td>
+                            <td>{{ "%.1f"|format(s["Recency"]) }}</td>
+                            <td>{{ "%.1f"|format(s["Frequency"]) }}</td>
+                            <td>{{ "%.0f"|format(s["Monetary"]) }}</td>
+                            <td>{{ s["Jumlah"] }}</td>
+                            <td>{{ s["Karakteristik"] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2>Label Cluster</h2>
+            <p class="deskripsi">
+                10 baris pertama dari {{ hasil.jumlah }} data.
+                <a href="data:text/csv;base64,{{ hasil.unduh }}" download="hasil_cluster.csv">Unduh semua (CSV)</a>
+            </p>
+            <div class="gulir">
+                <table>
+                    <thead>
+                        <tr><th>CustomerID</th><th>Recency</th><th>Frequency</th><th>Monetary</th><th>Cluster</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for r in hasil.contoh %}
+                        <tr>
+                            <td>{{ r["CustomerID"] }}</td>
+                            <td>{{ r["Recency"] }}</td>
+                            <td>{{ r["Frequency"] }}</td>
+                            <td>{{ r["Monetary"] }}</td>
+                            <td>{{ r["Cluster"] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <footer>Kelompok 4</footer>
+</body>
+</html>

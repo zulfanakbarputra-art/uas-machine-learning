@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Evaluasi Mobil</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;550;650;700&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="mobil">
+    <header>
+        <nav>
+            <a href="/" aria-current="page">Evaluasi Mobil</a>
+            <a href="/pelanggan">Segmentasi Pelanggan</a>
+        </nav>
+    </header>
+
+    <main>
+        <section>
+            <h1>Evaluasi Mobil</h1>
+            <p class="deskripsi">Prediksi kelayakan mobil dengan Random Forest.</p>
+        </section>
+
+        <div class="area-prediksi">
+            <form method="post">
+                <div class="grup-isian">
+                    {% for kolom, opsi in pilihan.items() %}
+                    <div class="isian">
+                        <label for="{{ kolom }}">{{ label[kolom] }}</label>
+                        <div class="dropdown">
+                            <select id="{{ kolom }}" name="{{ kolom }}">
+                                {% for nilai, teks in opsi.items() %}
+                                <option value="{{ nilai }}" {% if form.get(kolom) == nilai %}selected{% endif %}>{{ teks }}</option>
+                                {% endfor %}
+                            </select>
+                            <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="#5e5e6c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 1.5l5 5 5-5"/>
+                            </svg>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="submit">Prediksi</button>
+            </form>
+
+            <div class="hasil">
+                <p class="hasil-label">Hasil Prediksi</p>
+                {% if hasil %}
+                    <p class="hasil-nilai">{{ hasil }}</p>
+                    <div>
+                        <p>Probabilitas:</p>
+                        <p>
+                            {% for nama, nilai in probabilitas.items() %}
+                            {{ "%.1f"|format(nilai * 100) }}% {{ nama|lower }}{% if not loop.last %},{% endif %}
+                            {% endfor %}
+                        </p>
+                    </div>
+                {% else %}
+                    <p>Pilih spesifikasi, lalu klik Prediksi</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <section>
+            <h2>Evaluasi Model</h2>
+            <p class="deskripsi">
+                <strong>Akurasi:</strong> {{ "%.1f"|format(evaluasi.akurasi * 100) }}%,
+                dilatih dengan {{ evaluasi.jumlah_train }} data dan diuji dengan {{ evaluasi.jumlah_test }} data
+                ({{ jumlah_pohon }} pohon).
+            </p>
+            <p class="deskripsi">
+                <strong>Confusion matrix:</strong><br>
+                Baris: kelas sebenarnya, sedangkan kolom: kelas hasil prediksi.
+            </p>
+            <div class="gulir">
+                <table>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            {% for k in evaluasi.label %}<th>{{ nama_kelas[k] }}</th>{% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for k in evaluasi.label %}
+                        {% set i = loop.index0 %}
+                        <tr>
+                            <td>{{ nama_kelas[k] }}</td>
+                            {% for v in evaluasi.confusion_matrix[i] %}
+                            <td>{% if loop.index0 == i %}<strong>{{ v }}</strong>{% else %}{{ v }}{% endif %}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>Kelompok 4</footer>
+</body>
+</html>
